@@ -10,7 +10,14 @@
   home.packages = with pkgs; [
     telegram-desktop
     discord
-    steam
+    (steam.override {
+      extraEnv = {
+        # GE-Proton supports the Steam overlay on Wine-Wayland; native Wayland avoids
+        # XWayland scaling issues (descale_xwayland is off for mixed-DPI monitors)
+        STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${proton-ge-bin.steamcompattool}";
+        PROTON_ENABLE_WAYLAND = "1";
+      };
+    })
     blender
     freecad
     (pkgs.callPackage ../../custom-apps/lychee-slicer/default.nix { })

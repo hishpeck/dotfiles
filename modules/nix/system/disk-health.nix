@@ -1,7 +1,8 @@
 { pkgs, ... }:
 
-# Disk health summary on SSH login: SMART trends, kernel I/O/filesystem errors,
-# near-full filesystems (see disk-health.py). The Pi runs the same script via
+# Disk health summary in new shells (always over SSH, locally only when
+# something's wrong): SMART trends, kernel I/O/filesystem errors, near-full
+# filesystems (see disk-health.py). The Pi runs the same script via
 # /etc/update-motd.d. A failing USB disk went unnoticed for months; this is the
 # early warning.
 let
@@ -40,7 +41,13 @@ in
     };
   };
 
-  environment.loginShellInit = ''
-    if [ -n "$SSH_CONNECTION" ]; then ${disk-health}/bin/disk-health show; fi
+  # SSH logins always get the summary; local terminals only when something's
+  # wrong. Runs from /etc/zshrc, before p10k's instant prompt starts.
+  environment.interactiveShellInit = ''
+    if [ -n "$SSH_CONNECTION" ]; then
+      ${disk-health}/bin/disk-health show
+    else
+      ${disk-health}/bin/disk-health show --problems-only
+    fi
   '';
 }

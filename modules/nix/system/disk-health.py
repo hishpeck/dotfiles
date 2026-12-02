@@ -2,7 +2,9 @@
 """disk-health: short disk health summary for the SSH login banner.
 
   disk-health check          collect (root, run hourly by a timer) and save report
-  disk-health show [--color] print the saved report (login banner)
+  disk-health show [--color] [--problems-only]
+                             print the saved report (login banner); with
+                             --problems-only print nothing while all is fine
 
 Flags: SMART failing/degrading (bad, pending, uncorrectable sectors and their
 7-day trend; cable CRC errors; NVMe warnings/wear), kernel I/O and filesystem
@@ -191,14 +193,22 @@ def check():
     print(report, end="")
 
 
-def show(color):
+def show(color, problems_only=False):
     try:
         text = open(REPORT).read()
         age = time.time() - os.path.getmtime(REPORT)
     except OSError:
-        print("disk health: no report yet (disk-health.timer hasn't run)")
+        if not problems_only:
+            print("disk health: no report yet (disk-health.timer hasn't run)")
         return
-    if age > 3 * 3600:
+    if problems_only:
+        if age > 24 * 3600:
+            text = text.splitlines()[0] + "\n"
+        elif text.startswith("✓"):
+            return
+        else:  # problems only; drop the "no SMART" info lines
+            text = "".join(l + "\n" for l in text.splitlines() if not l.startswith("·"))
+    if age > (24 if problems_only else 3) * 3600:
         text += f"· report is {age / 3600:.0f} h old — is disk-health.timer running?\n"
     if color:
         paint = {"✗": "\033[1;31m", "⚠": "\033[33m", "✓": "\033[32m", "·": "\033[2m",
@@ -212,6 +222,6 @@ if __name__ == "__main__":
     if cmd == "check":
         check()
     elif cmd == "show":
-        show("--color" in sys.argv or sys.stdout.isatty())
+        show("--color" in sys.argv or sys.stdout.isatty(), "--problems-only" in sys.argv)
     else:
         sys.exit(__doc__)

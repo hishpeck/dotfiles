@@ -55,6 +55,8 @@ let
   '';
 in
 {
+  imports = [ ./disk-health.nix ];
+
   nixpkgs.config.allowUnfree = true;
 
   nix.settings = {

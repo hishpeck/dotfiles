@@ -78,6 +78,11 @@ in
     ACTION=="add|change", SUBSYSTEM=="net", KERNEL=="zt*", ATTR{mtu}="1280"
   '';
 
+  # Steam itself is installed via Home Manager (modules/home/private.nix), which
+  # can't ship udev rules. Without these, Valve hidraw devices (Steam Controller
+  # puck, Steam Deck, etc.) are root-only and Steam can't see them.
+  hardware.steam-hardware.enable = true;
+
   networking.hosts.${pi5Addr} = [ pi5 ];
 
   programs.fuse.userAllowOther = true;

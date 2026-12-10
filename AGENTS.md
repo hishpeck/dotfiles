@@ -69,7 +69,7 @@ When adding or updating any app, prefer in this order:
 
 | Host            | Arch    | GPU   | Form factor   | Notes                                          |
 | --------------- | ------- | ----- | ------------- | ---------------------------------------------- |
-| ac-main-pc      | x86_64  | AMD   | Desktop       | cloudflare-warp, sshfs Pi5 mount, zerotierone, work+private |
+| ac-main-pc      | x86_64  | AMD   | Desktop       | sshfs Pi5 mount, zerotierone, private only                   |
 | ac-zenbook-2025 | x86_64  | Intel | Laptop        | cloudflare-warp, work only                                  |
 | ac-zenbook-2022 | x86_64  | AMD   | Laptop        | zerotierone, private only                                   |
 | aarch64         | aarch64 | —     | Generic Linux | HM-only, genericLinux target                   |

@@ -11,6 +11,9 @@
     telegram-desktop
     discord
     (steam.override {
+      # Remote Play / Steam Link video capture under Wayland goes through PipeWire
+      # (xdg-desktop-portal screencast); without this Steam refuses to stream.
+      extraArgs = "-pipewire";
       extraEnv = {
         # GE-Proton supports the Steam overlay on Wine-Wayland; native Wayland avoids
         # XWayland scaling issues (descale_xwayland is off for mixed-DPI monitors)

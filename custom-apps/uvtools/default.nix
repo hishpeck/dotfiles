@@ -1,11 +1,11 @@
 { pkgs, ... }:
 
 let
-  version = "7.1.2";
+  version = "7.2.0";
 
   src = pkgs.fetchzip {
     url = "https://github.com/sn4k3/UVtools/releases/download/v${version}/UVtools_linux-x64_v${version}.zip";
-    hash = "sha256-UbEgrveDnAx/r90y1/j6mL5ifGF0aszzHDqYw/bs6lo=";
+    hash = "sha256-JihrNkenQZ4hMshRaoqxCX/UXfE1V7aJWpfAO4wt6eM=";
     stripRoot = false;
   };
 in

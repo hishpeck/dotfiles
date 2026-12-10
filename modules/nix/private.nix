@@ -83,6 +83,18 @@ in
   # puck, Steam Deck, etc.) are root-only and Steam can't see them.
   hardware.steam-hardware.enable = true;
 
+  # Steam Remote Play / Steam Link ports (same as programs.steam.remotePlay.openFirewall,
+  # which we can't use since Steam is installed via Home Manager).
+  networking.firewall = {
+    allowedTCPPorts = [ 27036 27037 ];
+    allowedUDPPortRanges = [
+      {
+        from = 27031;
+        to = 27036;
+      }
+    ];
+  };
+
   networking.hosts.${pi5Addr} = [ pi5 ];
 
   programs.fuse.userAllowOther = true;

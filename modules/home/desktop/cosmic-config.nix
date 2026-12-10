@@ -207,6 +207,14 @@ in
               title: "^Meet – [^-]*$",
               enabled: true,
           ),
+          // Disable cosmic-comp's built-in "any window titled Steam floats" default
+          // (data/tiling-exceptions.ron) so the main client tiles. The separate
+          // default for Steam Guard/Login dialogs is left on.
+          (
+              appid: "",
+              title: "Steam",
+              enabled: false,
+          ),
       ]'';
 
     # ── Compositor ──────────────────────────────────────────────────────────────

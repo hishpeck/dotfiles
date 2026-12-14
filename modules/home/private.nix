@@ -19,6 +19,11 @@
         # XWayland scaling issues (descale_xwayland is off for mixed-DPI monitors)
         STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${proton-ge-bin.steamcompattool}";
         PROTON_ENABLE_WAYLAND = "1";
+        # pressure-vessel only imports GBM backends it can find via this var; NixOS
+        # keeps dri_gbm.so in /run/opengl-driver/lib/gbm, not next to libgbm. Without
+        # it Remote Play's PipeWire capture can't create a GBM device, falls back to
+        # CPU-copying every frame (dmabuf: 0, ~17ms/frame) and streams at ~30fps.
+        GBM_BACKENDS_PATH = "/run/opengl-driver/lib/gbm";
       };
     })
     blender

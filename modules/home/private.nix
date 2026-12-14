@@ -6,26 +6,106 @@
   ...
 }:
 
+let
+  steam = pkgs.steam.override {
+    extraEnv = {
+      # GE-Proton supports the Steam overlay on Wine-Wayland; native Wayland avoids
+      # XWayland scaling issues (descale_xwayland is off for mixed-DPI monitors)
+      STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${pkgs.proton-ge-bin.steamcompattool}";
+      PROTON_ENABLE_WAYLAND = "1";
+      # pressure-vessel only imports GBM backends it can find via this var; NixOS
+      # keeps dri_gbm.so in /run/opengl-driver/lib/gbm, not next to libgbm. Without
+      # it Remote Play's PipeWire capture can't create a GBM device, falls back to
+      # CPU-copying every frame (dmabuf: 0, ~17ms/frame) and streams at ~30fps.
+      GBM_BACKENDS_PATH = "/run/opengl-driver/lib/gbm";
+    };
+  };
+
+  # "TV mode": Steam (gamepad UI) inside a *headless* gamescope, for Steam Link on
+  # the TV. Desktop Remote Play on COSMIC streams only Steam's active window, so the
+  # Steam-button sidebar shows as a narrow strip (steam-for-linux#11828/#13657).
+  # Inside gamescope Steam streams gamescope's composited output instead, with no
+  # portal prompts. Headless because nested gamescope on the 200%-scaled 4K monitor
+  # renders at 3840x2160 and Steam then captures only its top-left 1080p quarter
+  # (steam-for-linux#13885). Steam allows one client per user, so this swaps
+  # desktop Steam out and back in. Runs as the transient `steam-tv` user unit so
+  # it doesn't die with vicinae.service, which launches it. `-pipewire` (Remote
+  # Play's PipeWire capture) is passed only here: on desktop Steam it made Steam
+  # request a portal screen-cast session on every start, and desktop streaming
+  # isn't used. Leave TV mode with
+  # `steam-tv stop` (vicinae: Exit Steam TV Mode): Big Picture's "Switch to
+  # Desktop" just hangs, since outside SteamOS Steam never calls
+  # steamos-session-select (verified with a logging stub), and its Restart /
+  # Shut Down entries act on the real PC.
+  steamTv = pkgs.writeShellApplication {
+    name = "steam-tv";
+    runtimeInputs = with pkgs; [ coreutils procps systemd ];
+    text = ''
+      unit=steam-tv
+
+      wait_for_steam_exit() {
+        for _ in $(seq 60); do
+          pgrep -u "$USER" -x steam >/dev/null || return 0
+          sleep 0.5
+        done
+        return 1
+      }
+
+      case "''${1:-}" in
+        start)
+          if systemctl --user -q is-active "$unit"; then
+            echo "Steam TV mode is already running"; exit 0
+          fi
+          if pgrep -u "$USER" -x steam >/dev/null; then
+            ${steam}/bin/steam -shutdown >/dev/null 2>&1 || true
+            wait_for_steam_exit || { echo "Desktop Steam didn't quit, TV mode not started"; exit 1; }
+          fi
+          systemd-run --user --quiet --collect --unit="$unit" \
+            --property=ExecStopPost="$(readlink -f "$0") relaunch-desktop" \
+            -- ${pkgs.gamescope}/bin/gamescope --backend headless \
+              -w 1920 -h 1080 -W 1920 -H 1080 -e -- ${steam}/bin/steam -pipewire -gamepadui
+          echo "Steam TV mode started, connect from Steam Link"
+          ;;
+        stop)
+          if ! systemctl --user -q is-active "$unit"; then
+            echo "Steam TV mode isn't running"; exit 0
+          fi
+          # Not `steam -shutdown`: inside gamescope's gamepad UI steam.sh restarts
+          # Steam whenever it quits. Stopping the unit ends gamescope and Steam
+          # together; ExecStopPost then relaunches desktop Steam.
+          systemctl --user --no-block stop "$unit"
+          echo "Steam TV mode stopping, desktop Steam will start shortly"
+          ;;
+        relaunch-desktop)
+          # Runs as ExecStopPost; its own transient unit so desktop Steam outlives
+          # steam-tv. Named app-*.service so it lands in app.slice like a normal app.
+          wait_for_steam_exit || true
+          systemd-run --user --quiet --collect --slice=app.slice \
+            --unit="app-steam@$(date +%s)" -- ${steam}/bin/steam
+          ;;
+        *)
+          echo "usage: steam-tv start|stop" >&2; exit 2
+          ;;
+      esac
+    '';
+  };
+
+  vicinaeScript = title: icon: keywords: arg: ''
+    #!${pkgs.runtimeShell}
+    # @vicinae.schemaVersion 1
+    # @vicinae.title ${title}
+    # @vicinae.mode compact
+    # @vicinae.icon ${icon}
+    # @vicinae.keywords ${builtins.toJSON keywords}
+    exec ${steamTv}/bin/steam-tv ${arg}
+  '';
+in
 {
   home.packages = with pkgs; [
     telegram-desktop
     discord
-    (steam.override {
-      # Remote Play / Steam Link video capture under Wayland goes through PipeWire
-      # (xdg-desktop-portal screencast); without this Steam refuses to stream.
-      extraArgs = "-pipewire";
-      extraEnv = {
-        # GE-Proton supports the Steam overlay on Wine-Wayland; native Wayland avoids
-        # XWayland scaling issues (descale_xwayland is off for mixed-DPI monitors)
-        STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${proton-ge-bin.steamcompattool}";
-        PROTON_ENABLE_WAYLAND = "1";
-        # pressure-vessel only imports GBM backends it can find via this var; NixOS
-        # keeps dri_gbm.so in /run/opengl-driver/lib/gbm, not next to libgbm. Without
-        # it Remote Play's PipeWire capture can't create a GBM device, falls back to
-        # CPU-copying every frame (dmabuf: 0, ~17ms/frame) and streams at ~30fps.
-        GBM_BACKENDS_PATH = "/run/opengl-driver/lib/gbm";
-      };
-    })
+    steam
+    steamTv
     blender
     freecad
     (pkgs.callPackage ../../custom-apps/lychee-slicer/default.nix { })
@@ -261,6 +341,12 @@
       ];
     };
   };
+
+  # Vicinae script commands (~/.local/share/vicinae/scripts) for Steam TV mode.
+  xdg.dataFile."vicinae/scripts/steam-tv-start.sh".text =
+    vicinaeScript "Start Steam TV Mode" "📺" [ "start tv" "couch" "big picture" "steam link" ] "start";
+  xdg.dataFile."vicinae/scripts/steam-tv-stop.sh".text =
+    vicinaeScript "Exit Steam TV Mode" "🖥️" [ "exit tv" "stop tv" "desktop steam" ] "stop";
 
   xdg.dataFile."thumbnailers/f3d.thumbnailer".text = ''
     [Thumbnailer Entry]

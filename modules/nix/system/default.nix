@@ -180,7 +180,9 @@ in
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    jack.enable = true;
+    # No jack.enable: deprecated (sets a global LD_LIBRARY_PATH to pipewire-jack,
+    # which leaked into Steam/games). Nothing here uses JACK; for a JACK app run
+    # it under `pw-jack` from pkgs.pipewire.jack instead.
 
     # RNNoise-based "Noise Canceling Mic" virtual source. Has no fixed
     # capture target, so it always follows whatever the system default

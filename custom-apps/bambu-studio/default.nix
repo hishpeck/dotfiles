@@ -1,13 +1,13 @@
 { pkgs ? import <nixpkgs> { }, }:
 
 let
-  version = "02.09.02.62";
+  version = "02.09.02.65";
   pname = "bambu-studio";
 
   src = pkgs.fetchurl {
     url =
-      "https://github.com/bambulab/BambuStudio/releases/download/v${version}/BambuStudio_ubu24-v${version}-20261124164959.AppImage";
-    sha256 = "sha256-AanSUXnfZJXss9QCYoIysxoQz/H4mR8FKYg4Ot9oDuo=";
+      "https://github.com/bambulab/BambuStudio/releases/download/v${version}/BambuStudio_ubuntu24.04-v${version}-20261208142859.AppImage";
+    sha256 = "sha256-epT+1ehRFX3W7BiHenZX3W1kByhMWSc20xRFVe1bwEw=";
   };
 
   appimageContents = pkgs.appimageTools.extract { inherit pname version src; };

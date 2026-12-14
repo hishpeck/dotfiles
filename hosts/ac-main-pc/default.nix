@@ -31,6 +31,42 @@
 
   environment.systemPackages = [ (pkgs.sbctl.override { databasePath = "/var/lib/sbctl"; }) ];
 
+  # Audio outputs: only the two monitors' speakers, both selectable at once.
+  # The GPU card stays on Pro Audio (the normal HDMI profiles expose one port
+  # at a time); its unused PCMs are hidden and the two live ones get real
+  # names. PCM numbers follow the GPU connector, so if the monitor cables are
+  # swapped between ports, swap the two names below (check the monitor_name in
+  # /proc/asound/card*/eld#*). Onboard audio has nothing plugged in — disabled.
+  services.pipewire.wireplumber.extraConfig."51-audio-outputs" = {
+    "device.profile.priority.rules" = [
+      {
+        matches = [ { "device.name" = "alsa_card.pci-0000_08_00.1"; } ];
+        actions.update-props.priorities = [ "pro-audio" ];
+      }
+    ];
+    "monitor.alsa.rules" = [
+      {
+        matches = [ { "device.name" = "alsa_card.pci-0000_0a_00.4"; } ];
+        actions.update-props."device.disabled" = true;
+      }
+      {
+        matches = [
+          { "node.name" = "alsa_output.pci-0000_08_00.1.pro-output-3"; }
+          { "node.name" = "alsa_output.pci-0000_08_00.1.pro-output-7"; }
+        ];
+        actions.update-props."node.disabled" = true;
+      }
+      {
+        matches = [ { "node.name" = "alsa_output.pci-0000_08_00.1.pro-output-8"; } ];
+        actions.update-props."node.description" = "MPG 274URF QD";
+      }
+      {
+        matches = [ { "node.name" = "alsa_output.pci-0000_08_00.1.pro-output-9"; } ];
+        actions.update-props."node.description" = "Acer H276HL";
+      }
+    ];
+  };
+
   # 128GB RAM and no hibernation — skip the shared /var/lib/swapfile.
   swapDevices = lib.mkForce [ ];
 

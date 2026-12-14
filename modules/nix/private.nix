@@ -24,10 +24,12 @@ let
     home = "/home/ac";
   };
 
-  automountOpts = name: [
-    # show in file manager sidebars (GIO hides fstab mounts outside /media)
-    "x-gvfs-show"
-    "x-gvfs-name=Pi5%20${name}"
+  # No x-gvfs-show: once idle-unmounted, GIO lists these as unmounted drives,
+  # and clicking one makes COSMIC Files run `mount` as the user, which fails
+  # for NFS ("mount.nfs: not installed setuid"). Sidebar entries are COSMIC
+  # Files favorites for the paths instead; opening a path triggers the
+  # automount.
+  automountOpts = _name: [
     "x-systemd.automount"
     "noauto"
     "x-systemd.idle-timeout=300"

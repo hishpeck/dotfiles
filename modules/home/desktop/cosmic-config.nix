@@ -215,6 +215,14 @@ in
               title: "Steam",
               enabled: false,
           ),
+          // ...but keep every other Steam window floating ("Steam Big Picture Mode",
+          // "Steam Settings", …) as that default did; tiled, Big Picture gets
+          // squeezed into a narrow column.
+          (
+              appid: "(?i)steam",
+              title: "^Steam .+",
+              enabled: true,
+          ),
       ]'';
 
     # ── Compositor ──────────────────────────────────────────────────────────────

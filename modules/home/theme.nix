@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ pkgs, inputs, osConfig ? null, ... }:
 let
   inherit (import ../theme-values.nix) flavor accent;
   upstreamSources = inputs.catppuccin.packages.${pkgs.stdenv.hostPlatform.system};
@@ -7,9 +7,16 @@ in
   imports = [ ./desktop/cosmic-theme.nix ];
   stylix = {
     enable = true;
+    # Stylix's master tracks nixos-unstable but its release label still says
+    # 26.11 while unstable Home Manager is 27.05, so the check warns on every
+    # build. Re-enable if we ever pin a stable nixpkgs/HM release.
+    enableReleaseChecks = false;
     image = ../../wallpapers/autumn.jpg;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-${flavor}.yaml";
     targets = {
+      # Not used; Stylix's river module still sets the option Home Manager renamed
+      # to river-classic, which warns on every build.
+      river.enable = false;
       neovim.enable = false;
       gtk.enable = false;
       yazi.enable = false;
@@ -46,7 +53,11 @@ in
   catppuccin = {
     enable = true;
     autoEnable = true;
-    cache.enable = true;
+    # On NixOS hosts the NixOS catppuccin module already adds the cache to the
+    # system nix.conf. The HM option writes extra-trusted-public-keys to the user
+    # nix.conf, which an untrusted user can't set, so every nix command warned
+    # "ignoring the client-specified setting 'trusted-public-keys'".
+    cache.enable = osConfig == null;
     inherit flavor accent;
 
     # Prebuilt ports from catppuccin's pinned nixpkgs (what catppuccin.cachix serves);

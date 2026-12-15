@@ -61,7 +61,10 @@
   # Touchpad edge sliders (brightness/volume, like ASUS Smart Gesture on
   # Windows). Loads uinput and grants the seat user touchpad access; the
   # bindings and user service live in modules/home/laptop.nix.
-  services.edgepad.enable = true;
+  services.edgepad = {
+    enable = true;
+    package = pkgs.callPackage ../../../custom-apps/edgepad { };
+  };
 
   services.fprintd = {
     enable = true;

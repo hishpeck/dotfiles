@@ -23,6 +23,7 @@
   #   systemctl --user stop edgepad.service
   services.edgepad = {
     enable = true;
+    package = pkgs.callPackage ../../custom-apps/edgepad { };
     device = "auto";
     edgeWidth = 8.0e-2;
     sliders = [

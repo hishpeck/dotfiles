@@ -33,7 +33,9 @@ let
     "x-systemd.automount"
     "noauto"
     "x-systemd.idle-timeout=300"
-    "x-systemd.mount-timeout=10"
+    # Away from home the Pi is unreachable: give up after 5s instead of
+    # leaving the file manager waiting.
+    "x-systemd.mount-timeout=5"
     "_netdev"
   ];
 
@@ -45,6 +47,9 @@ let
       "soft"
       "timeo=150" # 15s per try (deciseconds)
       "retrans=3"
+      # one attempt; mount.nfs otherwise keeps retrying for 2 minutes when
+      # the Pi is unreachable
+      "retry=0"
     ];
   };
 

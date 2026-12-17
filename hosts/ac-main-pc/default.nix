@@ -116,10 +116,11 @@
         fsType = "ext4";
         options = [ "nofail" "x-systemd.device-timeout=5s" "x-gvfs-show" ];
       };
-      # Steam's rolling background-recording buffer lives in RAM: no constant
-      # NVMe writes, and room for a long buffer. Saved clips go to the sibling
-      # clips/ folder and stay on disk; only the unsaved buffer is lost on reboot.
-      "/home/ac/.local/share/Steam/userdata/91003611/gamerecordings/video" = {
+      # Steam records to big-boi (Settings > Game Recording > location), but its
+      # rolling background buffer lives in RAM: no constant disk writes, and room
+      # for a long buffer. Saved clips go to the sibling clips/ folder and stay
+      # on disk; only the unsaved buffer is lost on reboot.
+      "/mnt/big-boi/Steam Capture/video" = {
         device = "tmpfs";
         fsType = "tmpfs";
         options = [ "size=32G" "mode=0700" "uid=1000" "gid=100" "nofail" ];

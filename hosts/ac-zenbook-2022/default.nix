@@ -19,6 +19,9 @@
     # Physical offset of /var/lib/swapfile extent 0.
     # Recompute with `sudo filefrag -v /var/lib/swapfile | head -n4` if resized/recreated.
     "resume_offset=8654848"
+    # Compressed swap cache in front of the swapfile (replaces zram, see below).
+    "zswap.enabled=1"
+    "zswap.compressor=zstd"
   ];
 
   # Suspend-then-hibernate: sleep in s2idle for 1h for instant wake, then
@@ -33,15 +36,11 @@
     HandleLidSwitchDocked = "ignore";
   };
 
-  # RAM compression (ZRAM) for fast daily multitasking without SSD wear.
-  # Has priority 5 so the kernel pages to compressed RAM first, leaving the
-  # on-disk swapfile (priority -1) idle except as a fallback and hibernation target.
-  zramSwap = {
-    enable = true;
-    algorithm = "zstd";
-    memoryPercent = 100;
-    priority = 5;
-  };
+  # No zram: it broke hibernation. To make room for the hibernation image the
+  # kernel swaps pages out, but zram (top priority) keeps them in RAM, so
+  # hibernate failed with -ENOMEM and systemd fell back to s2idle until the
+  # battery died. zswap (kernelParams above) compresses in RAM too but writes
+  # back to the swapfile under pressure, so the image can be created.
 
   # AMD Rembrandt (Radeon 680M / DCN 3.1.2) driver workarounds:
   # - sg_display=0: Disables Scatter/Gather display memory handling which causes visual artifacts/flickering on Rembrandt APUs.

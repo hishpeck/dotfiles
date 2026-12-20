@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   imports = [
@@ -12,6 +12,10 @@
   ];
 
   networking.hostName = "ac-zenbook-2022";
+
+  # The ESP is only 511M and each generation with a new linuxPackages_latest
+  # kernel + initrd adds a full copy, so 5 entries filled it to 99%.
+  boot.loader.systemd-boot.configurationLimit = lib.mkForce 3;
 
   # Resume from /var/lib/swapfile on ext4 root filesystem
   boot.resumeDevice = "/dev/disk/by-uuid/27a80fc1-21ad-4e0c-8c08-85865b16b712";

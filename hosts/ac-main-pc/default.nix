@@ -17,6 +17,11 @@
   boot.loader.limine = {
     enable = true;
     maxGenerations = 3;
+    # Even with timeout 0 Limine clears the screen to the Catppuccin Latte
+    # term_background (near-white) and prints load messages top-left before
+    # handing off, which flashes between the POST logo and Plymouth. Quiet
+    # mode suppresses all output except panics/important warnings.
+    extraConfig = "quiet: yes";
     secureBoot = {
       enable = true;
       sbctl = pkgs.sbctl.override { databasePath = "/var/lib/sbctl"; };

@@ -105,7 +105,10 @@
         }];
         prepend_previewers = [{
           url = "*.md";
-          run = "piper";
+          # piper needs the command after `--`; a bare "piper" makes it run
+          # `sh -c` with nothing. $t is yazi's detected terminal mode
+          # (light/dark), which glow ships styles for.
+          run = ''piper -- CLICOLOR_FORCE=1 glow -w=$w -s="$t" "$1"'';
         }];
       };
 

@@ -72,7 +72,10 @@ in
     tmux.enable = true;
     bat.enable = true;
     fzf.enable = true;
-    yazi.enable = true;
+    # Off: the port hard-codes one flavor's colors (incl. the background), so
+    # yazi ignored kitty's light/dark switch. cli/yazi.nix picks latte/mocha
+    # from the terminal background instead.
+    yazi.enable = false;
     zsh-syntax-highlighting.enable = true;
     opencode.enable = true;
   };

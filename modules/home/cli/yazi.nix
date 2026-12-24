@@ -1,5 +1,14 @@
 { config, pkgs, lib, ... }:
 
+let
+  # Official yazi flavors; catppuccin-{latte,mocha} live here.
+  yaziFlavors = pkgs.fetchFromGitHub {
+    owner = "yazi-rs";
+    repo = "flavors";
+    rev = "4c8d7064eabd6b991218845c90e8cdd6b0092c85";
+    hash = "sha256-RmFlZbveaR0Z1lBRtj6k2u/zH5M1yGnyyDXw/MRziI0=";
+  };
+in
 {
   # handlr-regex config: enable fzf selector for "open with" picker
   xdg.configFile."handlr/handlr.toml".text = ''
@@ -13,6 +22,18 @@
 
     # Enable shell integrations
     enableZshIntegration = true;
+
+    # Follow the COSMIC light/dark mode: kitty swaps its palette with it, and
+    # yazi picks the matching flavor from the terminal background at startup
+    # (already-open instances don't switch).
+    flavors = {
+      catppuccin-latte = "${yaziFlavors}/catppuccin-latte.yazi";
+      catppuccin-mocha = "${yaziFlavors}/catppuccin-mocha.yazi";
+    };
+    theme.flavor = {
+      light = "catppuccin-latte";
+      dark = "catppuccin-mocha";
+    };
 
     # Use packaged plugins from nixpkgs
     plugins = {

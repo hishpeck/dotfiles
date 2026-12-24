@@ -104,6 +104,15 @@ in
     "vm.swappiness" = 10;
   };
 
+  # BFQ on spinning disks: COSMIC Files copies many files in parallel, and
+  # under mq-deadline that seek-thrashes an HDD so badly that any other read
+  # from it (opening one file) hangs behind the copy. BFQ shares the disk per
+  # process so interactive reads still get served. SSD/NVMe keep their default.
+  boot.kernelModules = [ "bfq" ];
+  services.udev.extraRules = ''
+    ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"
+  '';
+
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;

@@ -19,6 +19,8 @@ let
       # CPU-copying every frame (dmabuf: 0, ~17ms/frame) and streams at ~30fps.
       GBM_BACKENDS_PATH = "/run/opengl-driver/lib/gbm";
     };
+    # TEST: Remote Play from the desktop session, to compare with TV mode
+    extraArgs = "-pipewire";
   };
 
   # "TV mode": Steam (gamepad UI) inside a *headless* gamescope, for Steam Link on

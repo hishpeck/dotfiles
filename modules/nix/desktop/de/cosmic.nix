@@ -26,6 +26,17 @@
         '';
       });
     })
+
+    # Auto-grant input-only RemoteDesktop sessions requested by Xwayland.
+    # cosmic-comp starts Xwayland with -enable-ei-portal, so any XTest input (Steam
+    # controller-as-mouse) pops "Unknown Application wants to remotely control this
+    # device" each time; Xwayland never persists it and COSMIC has no allowlist.
+    # Screen-sharing requests still prompt.
+    (final: prev: {
+      xdg-desktop-portal-cosmic = prev.xdg-desktop-portal-cosmic.overrideAttrs (old: {
+        patches = (old.patches or [ ]) ++ [ ./xwayland-remote-desktop-autogrant.patch ];
+      });
+    })
   ];
 
   xdg.portal = {

@@ -1,0 +1,52 @@
+--- a/src/remote_desktop.rs
++++ b/src/remote_desktop.rs
+@@ -322,6 +322,14 @@
+                 interface.get_mut().await.persisted_capture_sources = Some(consent.sources.clone());
+             }
+ 
++            // Auto-grant input-only sessions requested by Xwayland. Xwayland is
++            // started with -enable-ei-portal, so every XTest-based input (e.g.
++            // Steam's controller-as-mouse) becomes an app-id-less RemoteDesktop
++            // request that never persists. Treat it like X11 always did.
++            // Screen-sharing requests still go through the dialog.
++            let restored = restored
++                || (!screen_cast_enabled && is_xwayland_request(connection, &session_handle).await);
++
+             let response = if restored {
+                 None
+             } else {
+@@ -623,3 +631,34 @@
+         2
+     }
+ }
++
++/// Whether the RemoteDesktop session was created by the compositor's Xwayland.
++///
++/// Frontend session handles look like
++/// `/org/freedesktop/portal/desktop/session/<sender>/<token>`, where `<sender>` is
++/// the caller's unique bus name without the leading ':' and with '.' -> '_'.
++async fn is_xwayland_request(
++    connection: &zbus::Connection,
++    session_handle: &zbus::ObjectPath<'_>,
++) -> bool {
++    let mut parts = session_handle.as_str().split('/').skip(5);
++    let (Some("session"), Some(sender)) = (parts.next(), parts.next()) else {
++        return false;
++    };
++    let unique = format!(":{}", sender.replace('_', "."));
++    let Ok(name) = zbus::names::BusName::try_from(unique.as_str()) else {
++        return false;
++    };
++    let Ok(dbus) = zbus::fdo::DBusProxy::new(connection).await else {
++        return false;
++    };
++    let Ok(pid) = dbus.get_connection_unix_process_id(name).await else {
++        return false;
++    };
++    let is_xwayland = std::fs::read_link(format!("/proc/{pid}/exe"))
++        .is_ok_and(|exe| exe.file_name().is_some_and(|n| n == "Xwayland"));
++    if is_xwayland {
++        tracing::info!("auto-granting input-only RemoteDesktop session for Xwayland (pid {pid})");
++    }
++    is_xwayland
++}

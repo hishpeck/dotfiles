@@ -1,12 +1,12 @@
 { pkgs, ... }:
 
 let
-  version = "8.0.5";
+  version = "8.0.8";
   pname = "lycheeslicer";
 
   src = pkgs.fetchurl {
-    url = "https://mango-lychee.nyc3.cdn.digitaloceanspaces.com/LycheeSlicer-${version}-linux-x86_64.GLIBC-235.AppImage";
-    hash = "sha256-RLwxTkGd1xGX2Cj8aOHbeq1BAxDTOGPhGiByiulhlpo=";
+    url = "https://mango-lychee.nyc3.cdn.digitaloceanspaces.com/LycheeSlicer-${version}-linux-x86_64.AppImage";
+    hash = "sha256-TkKWMQ6OMfdjTHOXEohitqMun3jAo9pYHVpzyPhSV6k=";
   };
 
   appimageContents = pkgs.appimageTools.extract { inherit pname version src; };

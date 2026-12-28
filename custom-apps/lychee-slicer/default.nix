@@ -23,6 +23,15 @@ let
     NoDisplay=true
     MimeType=x-scheme-handler/lycheeslicer;
   '';
+
+  # "Reveal in explorer" waits for xdg-open to exit, and xdg-utils' generic mode
+  # (COSMIC isn't a recognised DE) runs the file manager in the foreground, so
+  # Lychee hangs until it closes. Detach it so xdg-open returns immediately.
+  xdgOpenDetached = pkgs.lib.hiPrio (
+    pkgs.writeShellScriptBin "xdg-open" ''
+      exec ${pkgs.util-linux}/bin/setsid -f ${pkgs.xdg-utils}/bin/xdg-open "$@" >/dev/null 2>&1
+    ''
+  );
 in
 pkgs.appimageTools.wrapType2 {
   inherit pname version src;
@@ -32,6 +41,7 @@ pkgs.appimageTools.wrapType2 {
       libxshmfence
       wayland
       wayland-protocols
+      xdgOpenDetached
     ];
 
   extraPreBwrapCmds = ''

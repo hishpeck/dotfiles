@@ -8,7 +8,14 @@
     [ pkgs.cosmic-term pkgs.cosmic-player pkgs.cosmic-edit pkgs.cosmic-reader ];
 
   services.gnome.gnome-keyring.enable = true;
-  services.system76-scheduler.enable = true;
+  services.system76-scheduler = {
+    enable = true;
+    # Its sound-server profile re-nices PipeWire's threads, which resets the
+    # SCHED_FIFO priority rtkit grants the audio data-loop back to SCHED_OTHER.
+    # Under heavy CPU load (long compiles) audio then xruns and sounds robotic.
+    # Leave the audio daemons to rtkit.
+    exceptions = [ "pipewire" "pipewire-pulse" "wireplumber" ];
+  };
 
   services.dbus.enable = true;
 

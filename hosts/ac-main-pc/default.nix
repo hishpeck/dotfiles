@@ -84,10 +84,14 @@
   # Wine's mountmgr creates "<letter>::" device links for every removable drive
   # that's mounted (USB stick, new disk), and spins at 100% CPU retrying if that
   # fails, so a game won't start while any such drive is mounted.
-  # Fix (done 2026-12-28 for /mnt/windows, /mnt/big-boi and /mnt/big-quick-boi):
-  # each NTFS Steam library's steamapps/compatdata is a symlink to the ext4 one at
+  # Fix (done 2026-12-28 for /mnt/big-boi and /mnt/big-quick-boi): each NTFS Steam
+  # library's steamapps/compatdata is a symlink to the ext4 one at
   # ~/.local/share/Steam/steamapps/compatdata, so new games' prefixes land on ext4
-  # automatically. Games themselves stay on NTFS. For a new NTFS library (Steam idle):
+  # automatically. Games themselves stay on NTFS.
+  # Exception: /mnt/windows (has Battlefield 6, played from Windows only) keeps a
+  # real compatdata dir, so its Proton games hang if a USB drive is mounted at
+  # launch; unplug it first, or move that one game's prefix to ext4 and symlink
+  # compatdata/<appid> (as done for 1285190). For a new NTFS library (Steam idle):
   #   mv <lib>/steamapps/compatdata/* ~/.local/share/Steam/steamapps/compatdata/
   #   rmdir <lib>/steamapps/compatdata
   #   ln -s ~/.local/share/Steam/steamapps/compatdata <lib>/steamapps/compatdata

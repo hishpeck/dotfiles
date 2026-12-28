@@ -89,9 +89,11 @@
   # ~/.local/share/Steam/steamapps/compatdata, so new games' prefixes land on ext4
   # automatically. Games themselves stay on NTFS.
   # Exception: /mnt/windows (has Battlefield 6, played from Windows only) keeps a
-  # real compatdata dir, so its Proton games hang if a USB drive is mounted at
-  # launch; unplug it first, or move that one game's prefix to ext4 and symlink
-  # compatdata/<appid> (as done for 1285190). For a new NTFS library (Steam idle):
+  # real compatdata dir for Windows Steam; instead each Linux game's prefix in it,
+  # compatdata/<appid>, is a symlink into the ext4 compatdata. Steam creates a new
+  # game's prefix there as a real dir on first launch, so after installing a new
+  # Proton game on /mnt/windows, move and link its prefix the same way.
+  # For a new NTFS library (Steam idle):
   #   mv <lib>/steamapps/compatdata/* ~/.local/share/Steam/steamapps/compatdata/
   #   rmdir <lib>/steamapps/compatdata
   #   ln -s ~/.local/share/Steam/steamapps/compatdata <lib>/steamapps/compatdata

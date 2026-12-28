@@ -83,9 +83,15 @@
   # data stream, so creating "d::" fails with EINVAL (a bare trailing "x:" works).
   # Wine's mountmgr creates "<letter>::" device links for every removable drive
   # that's mounted (USB stick, new disk), and spins at 100% CPU retrying if that
-  # fails, so a game won't start while any such drive is mounted. Each NTFS
-  # library's steamapps/compatdata is a symlink to ~/.local/share/Steam/steamapps/compatdata
-  # (ext4); do the same when adding a new NTFS Steam library.
+  # fails, so a game won't start while any such drive is mounted.
+  # Fix (done 2026-12-28 for /mnt/windows, /mnt/big-boi and /mnt/big-quick-boi):
+  # each NTFS Steam library's steamapps/compatdata is a symlink to the ext4 one at
+  # ~/.local/share/Steam/steamapps/compatdata, so new games' prefixes land on ext4
+  # automatically. Games themselves stay on NTFS. For a new NTFS library (Steam idle):
+  #   mv <lib>/steamapps/compatdata/* ~/.local/share/Steam/steamapps/compatdata/
+  #   rmdir <lib>/steamapps/compatdata
+  #   ln -s ~/.local/share/Steam/steamapps/compatdata <lib>/steamapps/compatdata
+  # (mv warns "setting attributes ... Operation not supported": harmless NTFS xattrs.)
   fileSystems =
     let
       ntfs = uuid: {

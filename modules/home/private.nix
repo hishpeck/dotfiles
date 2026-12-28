@@ -9,8 +9,10 @@
 let
   steam = pkgs.steam.override {
     extraEnv = {
-      # GE-Proton supports the Steam overlay on Wine-Wayland; native Wayland avoids
-      # XWayland scaling issues (descale_xwayland is off for mixed-DPI monitors)
+      # GE-Proton is kept as a fallback (protonfixes, extra codecs); prebuilt, so
+      # it costs no build time. PROTON_ENABLE_WAYLAND only affects GE (Valve's
+      # Proton ignores it). It's no longer needed for 4K now that ac-main-pc uses
+      # cosmic.descaleXwayland, but is harmless and GE's overlay works under it.
       STEAM_EXTRA_COMPAT_TOOLS_PATHS = "${pkgs.proton-ge-bin.steamcompattool}";
       PROTON_ENABLE_WAYLAND = "1";
       # pressure-vessel only imports GBM backends it can find via this var; NixOS

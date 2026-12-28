@@ -44,6 +44,14 @@ in
   # Only laptops have a battery — set by modules/home/laptop.nix.
   options.cosmic.batteryApplet = lib.mkEnableOption "the COSMIC panel battery applet";
 
+  # Off: Xwayland apps see every output at 1× and the compositor upscales them
+  # (right size everywhere, blurry on HiDPI; games capped at the scaled size,
+  # e.g. 1920x1080 on a 200% 4K panel). On: Xwayland apps get real pixels and
+  # must scale themselves (Steam via its own setting; apps with their own UI
+  # scale, e.g. UVtools, need it set in-app). COSMIC renders lower-scale outputs
+  # at the highest scale and downsamples, so mixed-DPI setups still look right.
+  options.cosmic.descaleXwayland = lib.mkEnableOption "native-resolution Xwayland (descale_xwayland)";
+
   config.home.file = lib.mapAttrs (name: value: value // { force = true; }) {
     # ── Wallpaper ───────────────────────────────────────────────────────────────
     ".config/cosmic/com.system76.CosmicBackground/v1/all".text = ''
@@ -228,7 +236,7 @@ in
     # ── Compositor ──────────────────────────────────────────────────────────────
     ".config/cosmic/com.system76.CosmicComp/v1/autotile".text = "true";
     ".config/cosmic/com.system76.CosmicComp/v1/autotile_behavior".text = "PerWorkspace";
-    ".config/cosmic/com.system76.CosmicComp/v1/descale_xwayland".text = "false";
+    ".config/cosmic/com.system76.CosmicComp/v1/descale_xwayland".text = lib.boolToString config.cosmic.descaleXwayland;
     ".config/cosmic/com.system76.CosmicComp/v1/xkb_config".text = ''
       (
           rules: "",

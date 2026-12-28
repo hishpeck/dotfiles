@@ -79,7 +79,9 @@
   # NTFS disks are shared with Windows — disable Windows Fast Startup/hibernation,
   # otherwise ntfs3 refuses to mount them read-write.
   # x-gvfs-show: list them in file manager sidebars (GIO hides fstab mounts outside /media by default).
-  # No windows_names: Proton writes filenames containing ':' into compatdata.
+  # ntfs3 rejects ':' in filenames (EINVAL) even without windows_names, so Proton
+  # prefixes can't live here: wine's mountmgr spins forever creating dosdevices/d::
+  # and first-run setup hangs. Keep compatdata/<appid> on ext4 and symlink it in.
   fileSystems =
     let
       ntfs = uuid: {

@@ -222,6 +222,18 @@ in
       ];
     };
 
+    # The echo canceller ties mic and speakers into one graph, clocked by the
+    # device with the highest priority.driver — by default the mic, even when
+    # only playing sound. A mic that fails to start (e.g. USB glitch at boot)
+    # then freezes all playback, and browser video with it. Let outputs win
+    # instead; priority.session is untouched, so default devices don't change.
+    wireplumber.extraConfig."52-output-clock"."monitor.alsa.rules" = [
+      {
+        matches = [ { "node.name" = "~alsa_output.*"; } ];
+        actions.update-props."priority.driver" = 3000;
+      }
+    ];
+
     # RNNoise-based "Noise Canceling Mic" virtual source, fed by the echo
     # canceller above, which follows whatever the system default input is —
     # switching mics (e.g. laptop lid mic vs a headset) needs no config

@@ -193,12 +193,40 @@ in
     # which leaked into Steam/games). Nothing here uses JACK; for a JACK app run
     # it under `pw-jack` from pkgs.pipewire.jack instead.
 
-    # RNNoise-based "Noise Canceling Mic" virtual source. Has no fixed
-    # capture target, so it always follows whatever the system default
-    # input is — switching mics (e.g. laptop lid mic vs a headset) needs no
-    # config change. Point communication apps at this device instead of the
-    # raw mic; it strips notification dings/fan noise/etc. before the app's
-    # own (often weaker) suppression ever sees them.
+    # Echo canceller (WebRTC AEC): subtracts whatever the default output is
+    # playing from the default input. Neither end has a fixed target, so both
+    # follow the system defaults. Runs before RNNoise because noise
+    # suppression distorts the echo and makes it harder to match; WebRTC's own
+    # suppression is off for the same reason. monitor.mode listens to the
+    # default sink instead of adding a virtual sink apps would have to use.
+    extraConfig.pipewire."91-echo-cancel" = {
+      "context.modules" = [
+        {
+          name = "libpipewire-module-echo-cancel";
+          args = {
+            "monitor.mode" = true;
+            "library.name" = "aec/libspa-aec-webrtc";
+            "aec.args" = {
+              "webrtc.noise_suppression" = false;
+              "webrtc.transient_suppression" = false;
+              "webrtc.gain_control" = false;
+            };
+            "audio.channels" = 1;
+            "audio.position" = [ "MONO" ];
+            "source.props" = {
+              "node.name" = "echo_cancel_source";
+              "node.description" = "Echo Canceling Mic";
+            };
+          };
+        }
+      ];
+    };
+
+    # RNNoise-based "Noise Canceling Mic" virtual source, fed by the echo
+    # canceller above, which follows whatever the system default input is —
+    # switching mics (e.g. laptop lid mic vs a headset) needs no config
+    # change. Point communication apps at this device instead of the raw mic
+    # and turn off their own echo cancellation/noise suppression.
     extraConfig.pipewire."92-rnnoise" = {
       "context.modules" = [
         {
@@ -223,6 +251,7 @@ in
             "audio.position" = [ "MONO" ];
             "capture.props" = {
               "node.name" = "capture.rnnoise_source";
+              "target.object" = "echo_cancel_source";
               "node.passive" = true;
               "audio.rate" = 48000;
             };

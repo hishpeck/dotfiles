@@ -123,6 +123,17 @@
             }
          }
       },
+      "files": {
+         "preferences": {
+            "excludedIndexingPaths": [
+               "/home/ac/.local/share",
+               "/home/ac/.zoom",
+               "/home/ac/.config/google-chrome",
+               "/home/ac/.config/BambuStudio",
+               "/home/ac/.config/BambuStudioBeta"
+            ]
+         }
+      },
       "font": {
          "entrypoints": {
             "browse": {

@@ -14,9 +14,6 @@ in
     image = ../../wallpapers/autumn.jpg;
     base16Scheme = "${pkgs.base16-schemes}/share/themes/catppuccin-${flavor}.yaml";
     targets = {
-      # Not used; Stylix's river module still sets the option Home Manager renamed
-      # to river-classic, which warns on every build.
-      river.enable = false;
       neovim.enable = false;
       gtk.enable = false;
       yazi.enable = false;

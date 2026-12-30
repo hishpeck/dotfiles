@@ -8,6 +8,10 @@
 {
   imports = [ inputs.edgepad.nixosModules.default ];
 
+  # The edgepad flake disables nixpkgs' own edgepad module, which also drops its
+  # manual chapter and fails the NixOS manual's redirects check. Add it back.
+  meta.doc = "${inputs.nixpkgs}/nixos/modules/services/hardware/edgepad.md";
+
   networking.networkmanager.enable = true;
 
   services.upower.enable = true;
